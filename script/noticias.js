@@ -164,3 +164,102 @@ botaoAnterior.addEventListener("click", () => {
 // ==========================================
 
 mostrarNoticias();
+// ==================================
+// MODAL DE NOTÍCIAS
+// ==================================
+
+const modalNoticia = document.getElementById('noticia-modal');
+
+const modalImagem = document.getElementById('modal-imagem');
+const modalCategoria = document.getElementById('modal-categoria');
+const modalData = document.getElementById('modal-data');
+const modalTitulo = document.getElementById('modal-titulo');
+const modalTexto = document.getElementById('modal-texto');
+
+const modalFechar = document.getElementById('modal-fechar');
+const modalVoltar = document.getElementById('modal-voltar');
+
+
+// ABRIR MODAL
+
+document.querySelectorAll('.noticia-card').forEach(card => {
+
+    card.querySelectorAll('a').forEach(link => {
+
+        link.addEventListener('click', function(event) {
+
+            event.preventDefault();
+
+            // CAPTURAR DADOS DA NOTÍCIA
+
+            const imagem = card.querySelector('.noticia-imagem img');
+            const categoria = card.querySelector('.noticia-categoria');
+            const data = card.querySelector('time');
+            const titulo = card.querySelector('h3');
+            const descricao = card.querySelector('.noticia-descricao');
+
+            // PREENCHER O MODAL
+
+            modalImagem.src = imagem.src;
+            modalImagem.alt = imagem.alt;
+
+            modalCategoria.textContent = categoria.textContent.trim();
+            modalData.textContent = data.textContent.trim();
+            modalTitulo.textContent = titulo.textContent.trim();
+
+            modalTexto.textContent = '';
+
+            const paragrafo = document.createElement('p');
+            paragrafo.textContent = descricao.textContent.trim();
+
+            modalTexto.appendChild(paragrafo);
+
+            // ABRIR
+
+            modalNoticia.showModal();
+
+            document.body.classList.add('modal-aberto');
+
+        });
+
+    });
+
+});
+
+
+// FUNÇÃO PARA FECHAR
+
+function fecharModalNoticia() {
+
+    modalNoticia.close();
+
+}
+
+
+// FECHAR PELOS BOTÕES
+
+modalFechar.addEventListener('click', fecharModalNoticia);
+
+modalVoltar.addEventListener('click', fecharModalNoticia);
+
+
+// FECHAR CLICANDO FORA
+
+modalNoticia.addEventListener('click', function(event) {
+
+    if (event.target === modalNoticia) {
+
+        fecharModalNoticia();
+
+    }
+
+});
+
+
+// RESTAURAR ROLAGEM AO FECHAR
+
+modalNoticia.addEventListener('close', function() {
+
+    document.body.classList.remove('modal-aberto');
+
+});

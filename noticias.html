@@ -615,7 +615,7 @@
                 <!-- VOLTAR -->
                 <button type="button" class="paginacao-btn" id="pagina-anterior" aria-label="Página anterior" disabled>
 
-                    <i data-lucide="arrow-left"></i>
+                    <i data-lucide="chevron-left"></i>
 
                 </button>
 
@@ -630,7 +630,7 @@
                 <!-- AVANÇAR -->
                 <button type="button" class="paginacao-btn" id="proxima-pagina" aria-label="Próxima página" disabled>
 
-                    <i data-lucide="arrow-right"></i>
+                    <i data-lucide="chevron-right"></i>
 
                 </button>
 
@@ -641,8 +641,64 @@
 
 
     </main>
+<!-- ==================================
+     MODAL DE NOTÍCIAS
+=================================== -->
 
+<dialog class="noticia-modal" id="noticia-modal">
 
+    <div class="modal-container">
+
+        <!-- BOTÃO FECHAR -->
+        <button type="button" class="modal-fechar"
+            id="modal-fechar" aria-label="Fechar notícia">
+
+            <i data-lucide="x"></i>
+
+        </button>
+
+        <!-- IMAGEM DA NOTÍCIA -->
+        <img id="modal-imagem" class="modal-imagem" alt="">
+
+        <!-- CONTEÚDO -->
+        <div class="modal-conteudo">
+
+            <div class="modal-meta">
+
+                <span id="modal-categoria"></span>
+
+                <span id="modal-data"></span>
+
+            </div>
+
+            <h2 id="modal-titulo"></h2>
+
+            <div id="modal-texto"></div>
+
+        </div>
+
+        <!-- RODAPÉ -->
+        <div class="modal-rodape">
+
+            <button type="button" id="modal-voltar">
+                Fechar notícia
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<!-- Biblioteca de ícones Lucide -->
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<!-- Inicialização dos ícones -->
+<script>
+    lucide.createIcons();
+</script>
+
+<!-- JavaScript das notícias -->
 <script src="script/noticias.js" defer></script>
 
 </body>
