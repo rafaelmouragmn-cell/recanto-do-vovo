@@ -1,81 +1,121 @@
-
 /* ==========================================
    NOTÍCIAS - FILTROS E PAGINAÇÃO
 ========================================== */
 
 // ELEMENTOS DA PÁGINA
 
-const formulario = document.getElementById("form-filtros");
+const formulario = document.getElementById('form-filtros');
 
-const campoCategoria = document.getElementById("filtro-categoria");
-const campoPeriodo = document.getElementById("filtro-periodo");
-const campoTitulo = document.getElementById("filtro-titulo");
+const campoCategoria = document.getElementById('filtro-categoria');
+const campoPeriodo = document.getElementById('filtro-periodo');
+const campoTitulo = document.getElementById('filtro-titulo');
 
 const todasNoticias = Array.from(
-    document.querySelectorAll(".noticia-card")
+    document.querySelectorAll('.noticia-card')
 );
 
-const contador = document.getElementById("quantidade-noticias");
-const mensagemVazia = document.getElementById("noticias-vazio");
+const contador = document.getElementById('quantidade-noticias');
+const mensagemVazia = document.getElementById('noticias-vazio');
+const paginacao = document.querySelector('.noticias-paginacao');
 
-const botaoAnterior = document.getElementById("pagina-anterior");
-const botaoProximo = document.getElementById("proxima-pagina");
-const botaoAtual = document.getElementById("pagina-atual");
+const botaoAnterior = document.getElementById('pagina-anterior');
+const botaoProximo = document.getElementById('proxima-pagina');
+const botaoAtual = document.getElementById('pagina-atual');
 
+
+// ==========================================
 // CONFIGURAÇÕES
+// ==========================================
 
 const noticiasPorPagina = 3;
 
 let paginaAtual = 1;
 let noticiasFiltradas = [...todasNoticias];
 
+
 // ==========================================
-// MOSTRAR NOTÍCIAS DA PÁGINA
+// NORMALIZAR TEXTO
+// ==========================================
+
+function normalizarTexto(texto) {
+
+    return texto
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+
+}
+
+
+// ==========================================
+// MOSTRAR NOTÍCIAS DA PÁGINA ATUAL
 // ==========================================
 
 function mostrarNoticias() {
 
-    const totalPaginas = Math.max(
-        1,
-        Math.ceil(noticiasFiltradas.length / noticiasPorPagina)
+    const totalPaginas = Math.ceil(
+        noticiasFiltradas.length / noticiasPorPagina
     );
 
     paginaAtual = Math.min(
         Math.max(paginaAtual, 1),
-        totalPaginas
+        Math.max(totalPaginas, 1)
     );
 
     const inicio = (paginaAtual - 1) * noticiasPorPagina;
     const fim = inicio + noticiasPorPagina;
 
+
     // ESCONDER TODAS AS NOTÍCIAS
 
     todasNoticias.forEach(noticia => {
+
         noticia.hidden = true;
+
     });
+
 
     // MOSTRAR APENAS AS NOTÍCIAS DA PÁGINA ATUAL
 
     noticiasFiltradas.slice(inicio, fim).forEach(noticia => {
+
         noticia.hidden = false;
+
     });
+
 
     // ATUALIZAR CONTADOR
 
     contador.textContent = noticiasFiltradas.length;
 
+
     // MENSAGEM SEM RESULTADOS
 
     mensagemVazia.hidden = noticiasFiltradas.length > 0;
 
+
     // ATUALIZAR PAGINAÇÃO
 
     botaoAtual.textContent = paginaAtual;
-    botaoAtual.setAttribute("aria-label", `Página ${paginaAtual}`);
 
-    botaoAnterior.disabled = paginaAtual === 1;
-    botaoProximo.disabled = paginaAtual === totalPaginas;
+    botaoAtual.setAttribute(
+        'aria-label',
+        `Página ${paginaAtual}`
+    );
+
+    botaoAnterior.disabled = paginaAtual <= 1;
+
+    botaoProximo.disabled = paginaAtual >= totalPaginas;
+
+
+    // ESCONDER PAGINAÇÃO QUANDO NÃO HOUVER OUTRA PÁGINA
+
+    paginacao.style.display =
+        totalPaginas <= 1 ? 'none' : '';
+
 }
+
 
 // ==========================================
 // FILTRAR NOTÍCIAS
@@ -84,89 +124,168 @@ function mostrarNoticias() {
 function filtrarNoticias() {
 
     const categoria = campoCategoria.value;
+
     const periodo = Number(campoPeriodo.value);
-    const titulo = campoTitulo.value.trim().toLowerCase();
+
+    const titulo = normalizarTexto(campoTitulo.value);
+
+
+    // DATA ATUAL
 
     const hoje = new Date();
+
     hoje.setHours(0, 0, 0, 0);
+
+
+    // DATA LIMITE DO FILTRO
+
+    const limite = new Date(hoje);
+
+    limite.setDate(limite.getDate() - periodo);
+
+
+    // FILTRAR NOTÍCIAS
 
     noticiasFiltradas = todasNoticias.filter(noticia => {
 
         const categoriaNoticia = noticia.dataset.categoria;
 
-        const tituloNoticia = noticia.dataset.titulo.toLowerCase();
-
-        const dataNoticia = new Date(
-            noticia.dataset.data + "T00:00:00"
+        const tituloNoticia = normalizarTexto(
+            noticia.dataset.titulo
         );
 
-        // FILTRAR CATEGORIA
+        const dataNoticia = new Date(
+            noticia.dataset.data + 'T00:00:00'
+        );
+
+
+        // FILTRO POR CATEGORIA
 
         const categoriaValida =
             !categoria || categoriaNoticia === categoria;
 
-        // FILTRAR TÍTULO
 
-        const tituloValido = tituloNoticia.includes(titulo);
+        // FILTRO POR TÍTULO
 
-        // FILTRAR PERÍODO
+        const tituloValido =
+            tituloNoticia.includes(titulo);
 
-        let periodoValido = true;
 
-        if (periodo > 0) {
-            const limite = new Date(hoje);
-            limite.setDate(limite.getDate() - periodo);
+        // FILTRO POR PERÍODO
 
-            periodoValido =
-                dataNoticia >= limite &&
-                dataNoticia <= hoje;
-        }
+        const periodoValido =
+            periodo === 0 ||
+            (dataNoticia >= limite && dataNoticia <= hoje);
 
-        return categoriaValida && tituloValido && periodoValido;
+
+        // COMBINAR TODOS OS FILTROS
+
+        return categoriaValida &&
+               tituloValido &&
+               periodoValido;
+
     });
 
-    // VOLTAR À PRIMEIRA PÁGINA
+
+    // VOLTAR PARA A PRIMEIRA PÁGINA
 
     paginaAtual = 1;
 
     mostrarNoticias();
+
 }
 
+
 // ==========================================
-// EVENTO DO FORMULÁRIO
+// EVENTOS DOS FILTROS
 // ==========================================
 
-formulario.addEventListener("submit", evento => {
+// BOTÃO BUSCAR
+
+formulario.addEventListener('submit', evento => {
+
     evento.preventDefault();
+
     filtrarNoticias();
+
 });
 
+
+// FILTRAR AO ALTERAR A CATEGORIA
+
+campoCategoria.addEventListener(
+    'change',
+    filtrarNoticias
+);
+
+
+// FILTRAR AO ALTERAR O PERÍODO
+
+campoPeriodo.addEventListener(
+    'change',
+    filtrarNoticias
+);
+
+
+// PESQUISAR ENQUANTO O USUÁRIO DIGITA
+
+campoTitulo.addEventListener(
+    'input',
+    filtrarNoticias
+);
+
+
 // ==========================================
-// BOTÃO PRÓXIMA PÁGINA
+// PAGINAÇÃO DAS NOTÍCIAS
 // ==========================================
 
-botaoProximo.addEventListener("click", () => {
-    paginaAtual++;
-    mostrarNoticias();
+// VOLTAR PÁGINA
+
+botaoAnterior.addEventListener('click', () => {
+
+    if (paginaAtual > 1) {
+
+        paginaAtual--;
+
+        mostrarNoticias();
+
+    }
+
 });
 
-// ==========================================
-// BOTÃO PÁGINA ANTERIOR
-// ==========================================
 
-botaoAnterior.addEventListener("click", () => {
-    paginaAtual--;
-    mostrarNoticias();
+// AVANÇAR PÁGINA
+
+botaoProximo.addEventListener('click', () => {
+
+    const totalPaginas = Math.ceil(
+        noticiasFiltradas.length / noticiasPorPagina
+    );
+
+    if (paginaAtual < totalPaginas) {
+
+        paginaAtual++;
+
+        mostrarNoticias();
+
+    }
+
 });
+
 
 // ==========================================
 // INICIAR A PÁGINA
 // ==========================================
 
-mostrarNoticias();
-// ==================================
-// MODAL DE NOTÍCIAS
-// ==================================
+filtrarNoticias();
+
+
+
+/* ==========================================
+   MODAL DE NOTÍCIAS
+========================================== */
+
+// ELEMENTOS DO MODAL
 
 const modalNoticia = document.getElementById('noticia-modal');
 
@@ -180,45 +299,108 @@ const modalFechar = document.getElementById('modal-fechar');
 const modalVoltar = document.getElementById('modal-voltar');
 
 
-// ABRIR MODAL
+// ACESSIBILIDADE
 
-document.querySelectorAll('.noticia-card').forEach(card => {
+modalNoticia.setAttribute(
+    'aria-labelledby',
+    'modal-titulo'
+);
 
-    card.querySelectorAll('a').forEach(link => {
 
-        link.addEventListener('click', function(event) {
+// ==========================================
+// FUNÇÃO PARA ABRIR O MODAL
+// ==========================================
 
-            event.preventDefault();
+function abrirModalNoticia(card) {
 
-            // CAPTURAR DADOS DA NOTÍCIA
+    // CAPTURAR INFORMAÇÕES DA NOTÍCIA
 
-            const imagem = card.querySelector('.noticia-imagem img');
-            const categoria = card.querySelector('.noticia-categoria');
-            const data = card.querySelector('time');
-            const titulo = card.querySelector('h3');
-            const descricao = card.querySelector('.noticia-descricao');
+    const imagem = card.querySelector('.noticia-imagem img');
 
-            // PREENCHER O MODAL
+    const categoria = card.querySelector('.noticia-categoria');
 
-            modalImagem.src = imagem.src;
-            modalImagem.alt = imagem.alt;
+    const data = card.querySelector('time');
 
-            modalCategoria.textContent = categoria.textContent.trim();
-            modalData.textContent = data.textContent.trim();
-            modalTitulo.textContent = titulo.textContent.trim();
+    const titulo = card.querySelector('h3');
 
-            modalTexto.textContent = '';
+    const descricao = card.querySelector('.noticia-descricao');
 
-            const paragrafo = document.createElement('p');
-            paragrafo.textContent = descricao.textContent.trim();
+    const textoCompleto = card.querySelector('.noticia-texto-completo');
 
-            modalTexto.appendChild(paragrafo);
 
-            // ABRIR
+    // PREENCHER INFORMAÇÕES DO MODAL
 
-            modalNoticia.showModal();
+    modalImagem.src = imagem.src;
 
-            document.body.classList.add('modal-aberto');
+    modalImagem.alt = imagem.alt;
+
+    modalCategoria.textContent = categoria.textContent.trim();
+
+    modalData.textContent = data.textContent.trim();
+
+    modalTitulo.textContent = titulo.textContent.trim();
+
+
+    // LIMPAR O CONTEÚDO ANTERIOR
+
+    modalTexto.replaceChildren();
+
+
+    // VERIFICAR SE EXISTE TEXTO COMPLETO
+
+    if (textoCompleto) {
+
+        textoCompleto.childNodes.forEach(node => {
+
+            modalTexto.appendChild(node.cloneNode(true));
+
+        });
+
+    } else {
+
+        // MOSTRAR DESCRIÇÃO RESUMIDA
+
+        const paragrafo = document.createElement('p');
+
+        paragrafo.textContent = descricao.textContent.trim();
+
+        modalTexto.appendChild(paragrafo);
+
+    }
+
+
+    // ABRIR MODAL
+
+    modalNoticia.showModal();
+
+
+    // VOLTAR AO TOPO DO MODAL
+
+    modalNoticia.scrollTop = 0;
+
+
+    // BLOQUEAR ROLAGEM DA PÁGINA
+
+    document.body.classList.add('modal-aberto');
+
+}
+
+
+// ==========================================
+// EVENTOS PARA ABRIR O MODAL
+// ==========================================
+
+todasNoticias.forEach(card => {
+
+    card.querySelectorAll(
+        '.noticia-imagem, h3 a, .noticia-ler-mais'
+    ).forEach(link => {
+
+        link.addEventListener('click', evento => {
+
+            evento.preventDefault();
+
+            abrirModalNoticia(card);
 
         });
 
@@ -227,7 +409,9 @@ document.querySelectorAll('.noticia-card').forEach(card => {
 });
 
 
-// FUNÇÃO PARA FECHAR
+// ==========================================
+// FUNÇÃO PARA FECHAR O MODAL
+// ==========================================
 
 function fecharModalNoticia() {
 
@@ -236,18 +420,27 @@ function fecharModalNoticia() {
 }
 
 
-// FECHAR PELOS BOTÕES
+// FECHAR PELO BOTÃO X
 
-modalFechar.addEventListener('click', fecharModalNoticia);
+modalFechar.addEventListener(
+    'click',
+    fecharModalNoticia
+);
 
-modalVoltar.addEventListener('click', fecharModalNoticia);
+
+// FECHAR PELO BOTÃO INFERIOR
+
+modalVoltar.addEventListener(
+    'click',
+    fecharModalNoticia
+);
 
 
-// FECHAR CLICANDO FORA
+// FECHAR CLICANDO FORA DO MODAL
 
-modalNoticia.addEventListener('click', function(event) {
+modalNoticia.addEventListener('click', evento => {
 
-    if (event.target === modalNoticia) {
+    if (evento.target === modalNoticia) {
 
         fecharModalNoticia();
 
@@ -256,9 +449,11 @@ modalNoticia.addEventListener('click', function(event) {
 });
 
 
-// RESTAURAR ROLAGEM AO FECHAR
+// ==========================================
+// RESTAURAR ROLAGEM DA PÁGINA
+// ==========================================
 
-modalNoticia.addEventListener('close', function() {
+modalNoticia.addEventListener('close', () => {
 
     document.body.classList.remove('modal-aberto');
 
