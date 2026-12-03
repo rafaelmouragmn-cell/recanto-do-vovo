@@ -194,7 +194,7 @@
                         </p>
 
                         <!-- BOTÃO ENVIAR -->
-                        <button type="button" class="contato-btn-enviar">
+                        <button type="submit" class="contato-btn-enviar">
 
                             Enviar mensagem
 
@@ -453,13 +453,60 @@
         </div>
 
     </dialog>
+<!-- ==================================
+     MODAL DE CONFIRMAÇÃO
+=================================== -->
 
+<dialog class="modal-contato" id="modal-contato"
+    aria-labelledby="modal-contato-titulo">
+
+    <button type="button"
+        class="modal-contato-fechar"
+        id="modal-contato-fechar"
+        aria-label="Fechar mensagem">
+
+        <i data-lucide="x"></i>
+
+    </button>
+
+    <div class="modal-contato-icone">
+
+        <i data-lucide="circle-check"></i>
+
+    </div>
+
+    <h2 id="modal-contato-titulo">
+        Mensagem enviada com sucesso!
+    </h2>
+
+    <p>
+        Agradecemos pelo seu contato.
+        Nossa equipe retornará o mais breve possível.
+    </p>
+
+    <p class="modal-contato-agradecimento">
+        Recanto do Vovô agradece a sua atenção e carinho.
+    </p>
+
+    <button type="button"
+        class="modal-contato-btn"
+        id="modal-contato-confirmar">
+
+        Entendido
+
+    </button>
+
+</dialog>
 
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js">
-    </script>
-    <script>
-        lucide.createIcons();
-    </script>
-    <script src="script/modal-ajudar.js" defer></script>
+</script>
+
+<script>
+    lucide.createIcons();
+</script>
+
+<script src="script/modal-ajudar.js" defer></script>
+
+<script src="script/contato.js" defer></script>
 </body>
 </body>

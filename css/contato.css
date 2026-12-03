@@ -615,21 +615,217 @@
         font-size: 14px;
     }
 }
-
 /* ==========================================
-   ACESSIBILIDADE
+   MODAL DE CONFIRMAÇÃO DE CONTATO
 ========================================== */
+
+.modal-contato {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+
+    width: 90%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+
+    padding: 40px 32px;
+
+    background-color: #ffffff;
+    border: none;
+    border-radius: 20px;
+
+    text-align: center;
+
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.20);
+}
+
+
+/* FUNDO ESCURECIDO */
+
+.modal-contato::backdrop {
+    background-color: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(5px);
+}
+
+
+/* BOTÃO FECHAR */
+
+.modal-contato-fechar {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+
+    background-color: transparent;
+    color: #667085;
+
+    border: none;
+    border-radius: 50%;
+
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.modal-contato-fechar:hover {
+    background-color: #F1F5F9;
+    color: #A6192E;
+    transform: rotate(90deg);
+}
+
+
+/* ÍCONE DE SUCESSO */
+
+.modal-contato-icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 90px;
+    height: 90px;
+
+    margin: 0 auto 25px;
+
+    background-color: #E4F4E9;
+    color: #27864F;
+
+    border-radius: 50%;
+}
+
+.modal-contato-icone svg {
+    width: 52px;
+    height: 52px;
+    stroke-width: 1.8;
+}
+
+
+/* TÍTULO */
+
+.modal-contato h2 {
+    color: #123E68;
+
+    font-size: 25px;
+    font-weight: 600;
+    line-height: 1.4;
+
+    margin-bottom: 18px;
+}
+
+
+/* TEXTOS */
+
+.modal-contato p {
+    color: #667085;
+
+    font-size: 15px;
+    line-height: 1.8;
+
+    margin-bottom: 16px;
+}
+
+.modal-contato .modal-contato-agradecimento {
+    font-size: 13px;
+}
+
+
+/* BOTÃO ENTENDIDO */
+
+.modal-contato-btn {
+    width: 100%;
+
+    padding: 15px 20px;
+    margin-top: 10px;
+
+    background-color: #123E68;
+    color: #ffffff;
+
+    border: none;
+    border-radius: 9px;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.modal-contato-btn:hover {
+    background-color: #1C568A;
+    transform: translateY(-2px);
+}
+
+
+/* ANIMAÇÃO DO MODAL */
+
+.modal-contato[open] {
+    animation: abrirModalContato 0.35s ease;
+}
+
+@keyframes abrirModalContato {
+    from {
+        opacity: 0;
+        transform: translateY(25px) scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* ANIMAÇÃO DO ÍCONE */
+
+.modal-contato[open] .modal-contato-icone {
+    animation: animarIconeContato 0.5s ease;
+}
+
+@keyframes animarIconeContato {
+    0% {
+        transform: scale(0);
+    }
+
+    70% {
+        transform: scale(1.15);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+
+    .modal-contato {
+        padding: 35px 22px;
+    }
+
+    .modal-contato h2 {
+        font-size: 22px;
+    }
+
+    .modal-contato p {
+        font-size: 14px;
+    }
+}
+
+
+/* ACESSIBILIDADE */
 
 @media (prefers-reduced-motion: reduce) {
 
-    .contato-btn-enviar,
-    .contato-btn-enviar svg,
-    .canal-conteudo a {
-        transition: none;
-    }
-
-    .contato-btn-enviar:hover,
-    .contato-btn-enviar:hover svg {
-        transform: none;
+    .modal-contato[open],
+    .modal-contato[open] .modal-contato-icone {
+        animation: none;
     }
 }
